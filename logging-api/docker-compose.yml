@@ -1,0 +1,46 @@
+# Logging API + ClickHouse. For local development the defaults below are enough:
+#   docker compose up -d --build
+# For a deployment, put real values for the variables into a .env file next to this one.
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DATABASE:-vasili_logging}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-logging}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-logging}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 0
+      TZ: UTC
+    ports:
+      # HTTP interface, only reachable from this machine (queries, integration tests)
+      - "127.0.0.1:8123:8123"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  logging-api:
+    build: .
+    environment:
+      LOGGING_API_ADDR: ":8020"
+      LOGGING_API_KEYS: ${LOGGING_API_KEYS:-dev-key}
+      LOGGING_API_OPERATOR_KEYS: ${LOGGING_API_OPERATOR_KEYS:-dev-operator-key}
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-vasili_logging}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-logging}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-logging}
+    ports:
+      - "8020:8020"
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  clickhouse-data:

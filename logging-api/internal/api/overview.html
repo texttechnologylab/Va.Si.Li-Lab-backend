@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Va.Si.Li Experiments</title>
+<style>
+  :root { --bg: #fff; --fg: #1b1b1b; --muted: #666; --line: #ddd; --accent: #2457c5; --run: #1a7f37; --warn: #b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161616; --fg: #e8e8e8; --muted: #9a9a9a; --line: #333; --accent: #7aa2ff; --run: #4ac26b; --warn: #ff7b72; }
+  }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  h2 { font-size: 16px; margin: 24px 0 8px; }
+  section { border-top: 1px solid var(--line); padding-top: 4px; }
+  input, button, select { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px;
+    background: var(--bg); color: var(--fg); }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  form, .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; }
+  tr.selectable { cursor: pointer; }
+  tr.selected { outline: 2px solid var(--accent); }
+  .muted { color: var(--muted); }
+  .running { color: var(--run); font-weight: 600; }
+  #status { min-height: 1.4em; color: var(--warn); }
+  code { font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Va.Si.Li experiments</h1>
+  <div class="bar">
+    <label>Operator key <input id="key" type="password" autocomplete="off"></label>
+    <label>Your name <input id="author" placeholder="for the change history"></label>
+    <button id="reload">Reload</button>
+  </div>
+  <div id="status" role="status"></div>
+
+  <section>
+    <h2>Running now</h2>
+    <div class="scroll"><table id="running"><thead><tr><th>Experiment</th><th>Room</th><th>Since</th><th>Started by</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Experiments</h2>
+    <form id="create">
+      <input name="name" placeholder="Name" aria-label="Name">
+      <input name="scheduleCode" placeholder="Schedule code (survey token)" aria-label="Schedule code">
+      <label><input name="isTest" type="checkbox"> Test</label>
+      <button class="primary">Create</button>
+    </form>
+    <div class="scroll"><table id="experiments"><thead><tr><th>Name</th><th>Schedule code</th><th>Status</th><th>Created</th><th>Running in</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="detail" hidden>
+    <h2 id="detail-title"></h2>
+    <p class="muted">Sessions in a room while the experiment runs there belong to it, also when headsets upload later.
+      A correction on a session overrides that.</p>
+    <form id="start">
+      <input name="room" list="rooms" placeholder="Room name" aria-label="Room">
+      <datalist id="rooms"></datalist>
+      <button class="primary">Start in room</button>
+    </form>
+    <h2>Windows</h2>
+    <div class="scroll"><table id="windows"><thead><tr><th>Room</th><th>Start</th><th>Stop</th><th>Last change by</th></tr></thead><tbody></tbody></table></div>
+    <h2>Sessions</h2>
+    <div class="scroll"><table id="sessions"><thead><tr><th>Start</th><th>End</th><th>Room</th><th>Role</th><th>Device</th><th>From</th><th>Included</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const store = (k, area) => { try { return area.getItem(k) || ""; } catch { return ""; } };
+const keep = (k, v, area) => { try { area.setItem(k, v); } catch {} };
+$("key").value = store("key", sessionStorage);
+$("author").value = store("author", localStorage);
+$("key").onchange = () => { keep("key", $("key").value, sessionStorage); load(); };
+$("author").onchange = () => keep("author", $("author").value, localStorage);
+
+let experiments = [], windows = [], selected = "";
+
+async function api(method, path, body) {
+  const res = await fetch(path, { method, headers: { Authorization: "Bearer " + $("key").value,
+    "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.status + " " + res.statusText);
+  return data;
+}
+
+function author() {
+  const name = $("author").value.trim();
+  if (!name) throw new Error("Enter your name first: every change records who made it.");
+  return name;
+}
+
+const time = us => us ? new Date(us / 1000).toLocaleString() : "";
+const nameOf = id => { const e = experiments.find(e => e.id === id); return e ? (e.name || e.scheduleCode) : id; };
+
+function row(table, cells, onclick) {
+  const tr = table.tBodies[0].insertRow();
+  for (const cell of cells) {
+    const td = tr.insertCell();
+    if (cell instanceof Node) td.append(cell); else td.textContent = cell ?? "";
+  }
+  if (onclick) { tr.className = "selectable"; tr.onclick = onclick; }
+  return tr;
+}
+
+function button(label, action) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.onclick = e => { e.stopPropagation(); run(action); };
+  return b;
+}
+
+async function run(action) {
+  $("status").textContent = "";
+  try { await action(); } catch (e) { $("status").textContent = e.message; }
+}
+
+async function load() {
+  if (!$("key").value) { $("status").textContent = "Enter the operator key."; return; }
+  await run(async () => {
+    [experiments, windows] = await Promise.all([
+      api("GET", "/v1/experiments").then(d => d.experiments),
+      api("GET", "/v1/windows").then(d => d.windows),
+    ]);
+    const open = windows.filter(w => !w.stopUtcUs);
+    $("running").tBodies[0].replaceChildren();
+    for (const w of open) {
+      row($("running"), [nameOf(w.experimentId), w.room, time(w.startUtcUs), w.author,
+        button("Stop", () => stop(w))]);
+    }
+    if (!open.length) row($("running"), ["Nothing is running."]);
+    $("experiments").tBodies[0].replaceChildren();
+    for (const e of experiments) {
+      const rooms = open.filter(w => w.experimentId === e.id).map(w => w.room).join(", ");
+      const tr = row($("experiments"), [e.name, e.scheduleCode, e.status + (e.isTest ? " (test)" : ""),
+        time(e.createdUtcUs), rooms], () => { selected = e.id; load(); });
+      if (e.id === selected) tr.classList.add("selected");
+      if (rooms) tr.cells[4].className = "running";
+    }
+    if (selected) await loadDetail();
+  });
+}
+
+async function loadDetail() {
+  const [detail, recent] = await Promise.all([
+    api("GET", "/v1/experiments/" + selected),
+    api("GET", "/v1/sessions?limit=200"),
+  ]);
+  $("detail").hidden = false;
+  $("detail-title").textContent = (detail.experiment.name || detail.experiment.scheduleCode) + " ";
+  const id = document.createElement("code");
+  id.textContent = detail.experiment.id;
+  $("detail-title").append(id);
+  $("rooms").replaceChildren(...[...new Set(recent.sessions.map(s => s.roomName).filter(Boolean))]
+    .map(name => Object.assign(document.createElement("option"), { value: name })));
+
+  $("windows").tBodies[0].replaceChildren();
+  for (const w of windows.filter(w => w.experimentId === selected)) {
+    row($("windows"), [w.room, time(w.startUtcUs), w.stopUtcUs ? time(w.stopUtcUs) : "running", w.author]);
+  }
+  $("sessions").tBodies[0].replaceChildren();
+  for (const s of detail.sessions) {
+    const from = s.assignment ? "correction" : s.window ? "window" : "headset";
+    row($("sessions"), [time(s.startUtcUs), time(s.endUtcUs || s.lastUtcUs), s.roomName, s.role,
+      s.device.slice(0, 8), from, s.included ? "yes" : "no",
+      button(s.included ? "Exclude" : "Include", () => setIncluded(s, !s.included))]);
+  }
+}
+
+async function stop(w) {
+  await api("POST", "/v1/windows/" + w.id + "/stop", { author: author() });
+  await load();
+}
+
+async function setIncluded(s, included) {
+  const name = author();
+  const reason = prompt((included ? "Include" : "Exclude") + " this session. Reason:");
+  if (!reason) return;
+  // Keeps the session in this experiment: a window match becomes an explicit assignment
+  await api("POST", "/v1/sessions/" + s.session + "/assignments",
+    { experimentId: selected, included, author: name, reason });
+  await load();
+}
+
+$("create").onsubmit = e => {
+  e.preventDefault();
+  run(async () => {
+    const f = e.target.elements;
+    const created = await api("POST", "/v1/experiments", { name: f.name.value.trim(),
+      scheduleCode: f.scheduleCode.value.trim(), isTest: f.isTest.checked, author: author() });
+    e.target.reset();
+    selected = created.id;
+    await load();
+  });
+};
+
+$("start").onsubmit = e => {
+  e.preventDefault();
+  run(async () => {
+    await api("POST", "/v1/experiments/" + selected + "/windows", { room: e.target.elements.room.value, author: author() });
+    e.target.reset();
+    await load();
+  });
+};
+
+$("reload").onclick = load;
+setInterval(() => { if (document.visibilityState === "visible" && $("key").value) load(); }, 10000);
+load();
+</script>
+</body>
+</html>

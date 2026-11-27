@@ -14,6 +14,7 @@ the Ubiq server; everything else is optional.
 |---|---|---|
 | [`database-api/`](https://texttechnologylab.github.io/Va.Si.Li-Lab-backend/database_api/) | Scene, level and role definitions, plus the logging API that all tracking and event data is written through. Backed by MongoDB. **Scenes can now be created and edited entirely over this API** - see [Scene API](https://texttechnologylab.github.io/Va.Si.Li-Lab-backend/database_api/#creating-a-scene). | **required** |
 | [`Ubiq-server/`](https://texttechnologylab.github.io/Va.Si.Li-Lab-backend/ubiq_server/) | Room and session server - keeps avatars, transforms and ownership in sync. | **required** |
+| [`logging-api/`](https://texttechnologylab.github.io/Va.Si.Li-Lab-backend/logging_api/) | New study-data logging (Go + ClickHouse): receives the segment files the VR client records (poses, interactions, Meta tracking, audio, avatar stream). Will replace the logging half of the Database API. | in development |
 | [`chatbot/`](https://texttechnologylab.github.io/Va.Si.Li-Lab-backend/services/chatbot/) | Host process that dynamically loads chatbot clients over a socket and exposes them as one endpoint. | optional |
 | [`speech2text/`](https://texttechnologylab.github.io/Va.Si.Li-Lab-backend/services/speech/#speech2text) | Speech-to-text based on OpenAI Whisper. | optional |
 | [`vr-agent/`](https://texttechnologylab.github.io/Va.Si.Li-Lab-backend/services/vr_agent/) | LLM-backed conversational agents that call tools in the VR scene. | optional |

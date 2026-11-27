@@ -9,6 +9,7 @@ repo_name: texttechnologylab/Va.Si.Li-Lab-backend
 nav:
   - Home: index.md
   - Database API: database_api.md
+  - Logging API: logging_api.md
   - Data Model: data_model.md
   - Ubiq Server: ubiq_server.md
   - Optional Services:

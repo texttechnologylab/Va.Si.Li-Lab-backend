@@ -180,6 +180,27 @@ world space. Joint and expression names are in the session's `meta.status`.
 
 Channels without a view are read from `raw_record` with `JSONExtract*` on `data`.
 
+### Former Misc events
+
+The events the client used to send to the Database API's `/logMisc` (MongoDB `Misc`) have their own channels.
+Role, level, scene and room are not repeated in the payload: take them from the session (`session.start`,
+`session.roleChanged`, `level.status`). Unset values are sent empty (`""`, `[]`, `0`), never `null`.
+`avatar_id` needs no channel of its own; it is `avatar.selected`.
+
+| Channel | Fields | Was `Misc` type |
+|---|---|---|
+| `audio.deviceVolume` | `action` (baseline, changed, restored, end), `volume`, `max`, `baseline` | `deviceVolume` |
+| `restriction.hearingLoss` | `action` (drawn, on, off, ambience, ambienceStop, run), `restrictionRun`, `restricted`, `profile`, `frequencies`, `lossDb`, `smearing`, `candidates` | `hearingLoss` |
+| `restriction.visionLoss` | `action` (drawn, on, off, run), `restrictionRun`, `restricted`, `profile`, `maxCPD`, `candidates` | `visionLoss` |
+| `conversation.voices` | `action` (voicesMuted, voicesUnmuted) | `conversation` |
+| `tutorial.step` | `action` (started, completed, finished, left), `step`, `stepName` | `vrTutorial` |
+
+```sql
+-- Volume changes of one session
+SELECT mono_us, JSONExtractString(data, 'action') AS action, JSONExtractInt(data, 'volume') AS volume
+FROM raw_record FINAL WHERE session_id = '…' AND channel = 'audio.deviceVolume' ORDER BY mono_us;
+```
+
 ## Timing accuracy and limitations
 
 The full list, with which timestamp to use per channel, is in the Va.Si.Li-Lab repository:

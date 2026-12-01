@@ -260,6 +260,42 @@ var Channels = map[string]map[int]Schema{
 		"samples": Int,
 	}},
 
+	// Formerly Misc events of the Database API (/logMisc). Role, level, scene and room come from the session
+	// (session.start, session.roleChanged, level.status), so they are not repeated here.
+	// Unset values are sent empty ("", [], 0), never null.
+	"audio.deviceVolume": {1: {
+		"action":   String, // baseline, changed, restored, end
+		"volume":   Int,    // device volume step
+		"max":      Int,    // highest step
+		"baseline": Int,    // step the scene restores to
+	}},
+	"restriction.hearingLoss": {1: {
+		"action":         String, // drawn, on, off, ambience, ambienceStop, run
+		"restrictionRun": Bool,
+		"restricted":     Bool,   // whether this player has the restriction
+		"profile":        String, // "" if none
+		"frequencies":    Array,  // Hz
+		"lossDb":         Array,  // loss per frequency, dB
+		"smearing":       String,
+		"candidates":     Array, // profiles the draw chose from
+	}},
+	"restriction.visionLoss": {1: {
+		"action":         String, // drawn, on, off, run
+		"restrictionRun": Bool,
+		"restricted":     Bool,
+		"profile":        String,
+		"maxCPD":         Number, // highest visible spatial frequency, cycles per degree; 0 if none
+		"candidates":     Array,
+	}},
+	"conversation.voices": {1: {
+		"action": String, // voicesMuted, voicesUnmuted
+	}},
+	"tutorial.step": {1: {
+		"action":   String, // started, completed, finished, left
+		"step":     Int,
+		"stepName": String, // "" after the last step
+	}},
+
 	// Experiments (stage 7): what the client believed at capture time; corrections go to session_assignment
 	"experiment.context": {1: {
 		"experimentId": OptionalUUID,

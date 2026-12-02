@@ -23,6 +23,7 @@ const (
 	UUID         // lowercase hyphenated UUID string
 	OptionalUUID // a UUID, or "" for none
 	Array
+	JSONObject // a string holding a JSON object, for payloads the server doesn't know (misc.event)
 )
 
 // Schema lists every field of a channel payload. Payloads must have exactly these fields.
@@ -95,6 +96,12 @@ func checkKind(kind Kind, raw json.RawMessage) error {
 	case Array:
 		if len(raw) == 0 || raw[0] != '[' {
 			return fmt.Errorf("must be an array")
+		}
+	case JSONObject:
+		var s string
+		var object map[string]json.RawMessage
+		if json.Unmarshal(raw, &s) != nil || json.Unmarshal([]byte(s), &object) != nil || object == nil {
+			return fmt.Errorf("must be a string holding a JSON object")
 		}
 	default:
 		return fmt.Errorf("unknown kind %d", kind)

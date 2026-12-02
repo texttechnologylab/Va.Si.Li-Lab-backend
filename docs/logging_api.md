@@ -129,6 +129,7 @@ Typed **views** over `raw_record` (plain views: always consistent with raw, noth
 | `player_pose` | `player.head`, `player.root`, `player.trackingSpace`, `player.hand`; `part` (`head`, `root`, `trackingSpace`, `hand`), `side` |
 | `object_motion` | `object.spawn`, `object.pose`, `object.rest`, `object.despawn`; `object_id`, `kind` (`spawn`, `pose`, `rest`, `despawn`), `has_pose` (0 for despawn) |
 | `interaction` | `interaction.grab`, `interaction.ui`; `action`, `side`, `input`, `interactor`, `target_id`, `target_name` (grabbed object or UI element) |
+| `misc` | `misc.event`; `key`, `value` (the event's JSON object, read it with `JSONExtract*`) |
 
 Examples:
 
@@ -182,7 +183,8 @@ Channels without a view are read from `raw_record` with `JSONExtract*` on `data`
 
 ### Former Misc events
 
-The events the client used to send to the Database API's `/logMisc` (MongoDB `Misc`) have their own channels.
+The events the client used to send to the Database API's `/logMisc` (MongoDB `Misc`). The core ones have their own
+channels. Everything else, such as `hearingLoss` and `visionLoss`, goes to the generic `misc.event`.
 Role, level, scene and room are not repeated in the payload: take them from the session (`session.start`,
 `session.roleChanged`, `level.status`). Unset values are sent empty (`""`, `[]`, `0`), never `null`.
 `avatar_id` needs no channel of its own; it is `avatar.selected`.
@@ -190,15 +192,22 @@ Role, level, scene and room are not repeated in the payload: take them from the 
 | Channel | Fields | Was `Misc` type |
 |---|---|---|
 | `audio.deviceVolume` | `action` (baseline, changed, restored, end), `volume`, `max`, `baseline` | `deviceVolume` |
-| `restriction.hearingLoss` | `action` (drawn, on, off, ambience, ambienceStop, run), `restrictionRun`, `restricted`, `profile`, `frequencies`, `lossDb`, `smearing`, `candidates` | `hearingLoss` |
-| `restriction.visionLoss` | `action` (drawn, on, off, run), `restrictionRun`, `restricted`, `profile`, `maxCPD`, `candidates` | `visionLoss` |
 | `conversation.voices` | `action` (voicesMuted, voicesUnmuted) | `conversation` |
 | `tutorial.step` | `action` (started, completed, finished, left), `step`, `stepName` | `vrTutorial` |
+| `misc.event` | `key` (what the event is, dotted like a channel name, e.g. `restriction.hearingLoss`), `data` (a string holding any JSON object) | everything else |
+
+`misc.event` lets the client log new events without a server change. The server only checks that `data` is a JSON
+object, so its fields are documented by whoever logs them. When an event becomes part of the core, give it a channel of
+its own. The `misc` view has `key` as a column and the object as `value`:
 
 ```sql
 -- Volume changes of one session
 SELECT mono_us, JSONExtractString(data, 'action') AS action, JSONExtractInt(data, 'volume') AS volume
 FROM raw_record FINAL WHERE session_id = '…' AND channel = 'audio.deviceVolume' ORDER BY mono_us;
+
+-- Vision loss events of one session
+SELECT mono_us, JSONExtractString(value, 'action') AS action, JSONExtractFloat(value, 'maxCPD') AS max_cpd
+FROM misc WHERE session_id = '…' AND key = 'restriction.visionLoss' ORDER BY mono_us;
 ```
 
 ## Timing accuracy and limitations

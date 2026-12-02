@@ -269,24 +269,6 @@ var Channels = map[string]map[int]Schema{
 		"max":      Int,    // highest step
 		"baseline": Int,    // step the scene restores to
 	}},
-	"restriction.hearingLoss": {1: {
-		"action":         String, // drawn, on, off, ambience, ambienceStop, run
-		"restrictionRun": Bool,
-		"restricted":     Bool,   // whether this player has the restriction
-		"profile":        String, // "" if none
-		"frequencies":    Array,  // Hz
-		"lossDb":         Array,  // loss per frequency, dB
-		"smearing":       String,
-		"candidates":     Array, // profiles the draw chose from
-	}},
-	"restriction.visionLoss": {1: {
-		"action":         String, // drawn, on, off, run
-		"restrictionRun": Bool,
-		"restricted":     Bool,
-		"profile":        String,
-		"maxCPD":         Number, // highest visible spatial frequency, cycles per degree; 0 if none
-		"candidates":     Array,
-	}},
 	"conversation.voices": {1: {
 		"action": String, // voicesMuted, voicesUnmuted
 	}},
@@ -294,6 +276,13 @@ var Channels = map[string]map[int]Schema{
 		"action":   String, // started, completed, finished, left
 		"step":     Int,
 		"stepName": String, // "" after the last step
+	}},
+
+	// Anything without a channel of its own (e.g. restriction.hearingLoss), so new events need no server change.
+	// Read through the misc view.
+	"misc.event": {1: {
+		"key":  String,     // what the event is, dotted like a channel name
+		"data": JSONObject, // the event's payload, any JSON object
 	}},
 
 	// Experiments (stage 7): what the client believed at capture time; corrections go to session_assignment

@@ -8,11 +8,10 @@ import (
 // Payloads of the channels that replace the Database API's Misc events, as the client sends them.
 func TestFormerMiscChannels(t *testing.T) {
 	valid := map[string]string{
-		"audio.deviceVolume":      `{"action":"changed","volume":10,"max":15,"baseline":9}`,
-		"restriction.hearingLoss": `{"action":"drawn","restrictionRun":true,"restricted":true,"profile":"HearingLossPraktikum03","frequencies":[250,500,1000],"lossDb":[35,35,40],"smearing":"Moderate","candidates":["HearingLossPraktikum03"]}`,
-		"restriction.visionLoss":  `{"action":"on","restrictionRun":true,"restricted":true,"profile":"VisionLossPraktikum03","maxCPD":0.5,"candidates":["VisionLossPraktikum03"]}`,
-		"conversation.voices":     `{"action":"voicesMuted"}`,
-		"tutorial.step":           `{"action":"finished","step":7,"stepName":""}`,
+		"audio.deviceVolume":  `{"action":"changed","volume":10,"max":15,"baseline":9}`,
+		"conversation.voices": `{"action":"voicesMuted"}`,
+		"tutorial.step":       `{"action":"finished","step":7,"stepName":""}`,
+		"misc.event":          `{"key":"restriction.visionLoss","data":"{\"action\":\"on\",\"profile\":\"VisionLossPraktikum03\",\"maxCPD\":0.5}"}`,
 	}
 	for channel, data := range valid {
 		schema, ok := Channels[channel][1]
@@ -24,12 +23,20 @@ func TestFormerMiscChannels(t *testing.T) {
 		}
 	}
 
-	invalid := map[string]string{
-		"null instead of empty":  `{"action":"run","restrictionRun":true,"restricted":false,"profile":null,"maxCPD":null,"candidates":null}`,
-		"context fields as sent": `{"action":"run","restrictionRun":true,"restricted":false,"profile":"","maxCPD":0,"candidates":[],"role":"Person 1"}`,
+	invalid := map[string]struct{ channel, data string }{
+		"null instead of empty":  {"tutorial.step", `{"action":"left","step":3,"stepName":null}`},
+		"context fields as sent": {"tutorial.step", `{"action":"left","step":3,"stepName":"","role":"Person 1"}`},
+		"misc data not a string": {"misc.event", `{"key":"x","data":{"a":1}}`},
+		"misc data not JSON":     {"misc.event", `{"key":"x","data":"not json"}`},
+		"misc data not object":   {"misc.event", `{"key":"x","data":"[1,2]"}`},
+		"misc without key":       {"misc.event", `{"data":"{}"}`},
 	}
-	for name, data := range invalid {
-		if err := Channels["restriction.visionLoss"][1].Validate(json.RawMessage(data)); err == nil {
+	for name, c := range invalid {
+		schema, ok := Channels[c.channel][1]
+		if !ok {
+			t.Fatalf("%s v1 is not in the catalogue", c.channel)
+		}
+		if err := schema.Validate(json.RawMessage(c.data)); err == nil {
 			t.Errorf("%s: accepted, want rejected", name)
 		}
 	}

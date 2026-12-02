@@ -1,0 +1,1563 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for the Va.Si.Li-Lab backend modules">
+      
+      
+      
+        <link rel="canonical" href="https://texttechnologylab.github.io/Va.Si.Li-Lab-backend/logging_api/">
+      
+      
+        <link rel="prev" href="../database_api/">
+      
+      
+        <link rel="next" href="../data_model/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Logging API - Va.Si.Li-Lab Backend Docs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#logging-api" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="https://texttechnologylab.github.io/Va.Si.Li-Lab-backend/" title="Va.Si.Li-Lab Backend Docs" class="md-header__button md-logo" aria-label="Va.Si.Li-Lab Backend Docs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Va.Si.Li-Lab Backend Docs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Logging API
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1M8 13h8v-2H8zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4a5 5 0 0 0 5-5 5 5 0 0 0-5-5"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5M7 15a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/texttechnologylab/Va.Si.Li-Lab-backend" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    texttechnologylab/Va.Si.Li-Lab-backend
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../database_api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Database API
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Logging API
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../data_model/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Data Model
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../ubiq_server/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Ubiq Server
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../services/chatbot/" class="md-tabs__link">
+          
+  
+  
+  Optional Services
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../deployment/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Deployment
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="https://texttechnologylab.github.io/Va.Si.Li-Lab-backend/" title="Va.Si.Li-Lab Backend Docs" class="md-nav__button md-logo" aria-label="Va.Si.Li-Lab Backend Docs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Va.Si.Li-Lab Backend Docs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/texttechnologylab/Va.Si.Li-Lab-backend" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    texttechnologylab/Va.Si.Li-Lab-backend
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../database_api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging API
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-data-arrives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How data arrives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Endpoints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Storage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Experiments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#former-misc-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Former Misc events
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#timing-accuracy-and-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timing accuracy and limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data_model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ubiq_server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ubiq Server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional Services
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Optional Services
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../services/chatbot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chatbot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../services/speech/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Speech
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../services/vr_agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VR Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../services/tts_stt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TTS/STT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-data-arrives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How data arrives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Endpoints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Storage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Experiments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#former-misc-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Former Misc events
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#timing-accuracy-and-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timing accuracy and limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="logging-api">Logging API</h1>
+<p>Receives the study data the VR client records (poses, signals, sessions, clock probes) and stores it in ClickHouse.
+It replaces the logging half of the <a href="../database_api/">Database API</a>; scene data stays there.</p>
+<p>Source: <code>logging-api/</code> · Go (standard library only) · ClickHouse over its HTTP interface.</p>
+<p>The client side and the wire format are specified in the Va.Si.Li-Lab repository:
+<code>Documentation/LoggingProtocol.md</code> (IDs, timestamps, segment files, channel catalogue, HTTP rules).</p>
+<h2 id="how-data-arrives">How data arrives</h2>
+<p>The headset never streams. It writes <strong>segment files</strong> (gzip-compressed NDJSON, a few seconds each) to local storage
+and uploads completed ones in the background. Each upload is one idempotent <code>PUT</code>:</p>
+<ul>
+<li><code>201</code>: stored. <code>200</code>: the identical segment was stored before (a retry). The client deletes the file either way.</li>
+<li><code>4xx</code> for a broken or invalid segment: the client moves it to a quarantine folder and never retries it.</li>
+<li><code>401</code>/<code>403</code>, <code>429</code>, <code>5xx</code> or no answer: the client keeps the file and retries with backoff.</li>
+</ul>
+<p>So a server outage only delays data; nothing is lost while the headset has storage left.</p>
+<h2 id="running-it">Running it</h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>logging-api
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build<span class="w">        </span><span class="c1"># ClickHouse + logging-api on port 8020, API key "dev-key"</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>http://127.0.0.1:8020/v1/health
+</span></code></pre></div>
+<p>For a deployment, create a <code>.env</code> next to <code>docker-compose.yml</code> with real values for every variable below.</p>
+<div class="admonition warning">
+<p class="admonition-title">Use 127.0.0.1, not localhost, with Docker Desktop on Windows</p>
+<p>Docker Desktop accepts connections on IPv6 <code>[::1]</code> but may never answer them. Unity resolves <code>localhost</code> to
+<code>::1</code> first, so uploads and clock probes hang until they time out. Configure the client with
+<code>http://127.0.0.1:8020</code> (or the machine's LAN address for a headset).</p>
+</div>
+<h2 id="configuration">Configuration</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LOGGING_API_ADDR</code></td>
+<td><code>:8020</code></td>
+<td>Listen address</td>
+</tr>
+<tr>
+<td><code>LOGGING_API_KEYS</code></td>
+<td><em>(required)</em></td>
+<td>Comma-separated ingest keys accepted as <code>Authorization: Bearer &lt;key&gt;</code> (built into the headset app)</td>
+</tr>
+<tr>
+<td><code>LOGGING_API_OPERATOR_KEYS</code></td>
+<td><em>(empty)</em></td>
+<td>Comma-separated operator keys: accepted everywhere, and the only keys for the session, experiment and assignment endpoints</td>
+</tr>
+<tr>
+<td><code>LOGGING_API_MAX_BODY_MB</code></td>
+<td><code>16</code></td>
+<td>Largest accepted upload (compressed)</td>
+</tr>
+<tr>
+<td><code>LOGGING_API_MAX_SEGMENT_MB</code></td>
+<td><code>64</code></td>
+<td>Largest accepted segment after decompression</td>
+</tr>
+<tr>
+<td><code>CLICKHOUSE_URL</code></td>
+<td><code>http://localhost:8123</code></td>
+<td>ClickHouse HTTP interface</td>
+</tr>
+<tr>
+<td><code>CLICKHOUSE_DATABASE</code></td>
+<td><code>vasili_logging</code></td>
+<td>Database (created by the compose file)</td>
+</tr>
+<tr>
+<td><code>CLICKHOUSE_USER</code> / <code>CLICKHOUSE_PASSWORD</code></td>
+<td><code>logging</code> / <em>(empty)</em></td>
+<td>ClickHouse credentials</td>
+</tr>
+</tbody>
+</table>
+<p>The compose file's defaults (<code>dev-key</code>, <code>dev-operator-key</code>, <code>logging</code>/<code>logging</code>) are for local development only.</p>
+<p>On start the service waits for ClickHouse and applies the schema migrations in <code>internal/store/migrations/</code> that
+haven't run yet (tracked in <code>schema_migrations</code>; forward only).</p>
+<h2 id="endpoints">Endpoints</h2>
+<p>Every endpoint except <code>/v1/health</code> needs <code>Authorization: Bearer &lt;key&gt;</code>. Endpoints marked <strong>operator</strong> need an
+operator key; an ingest key gets <code>403</code> there. The ingest key only syncs the clock, uploads and reads receipts.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/health</code></td>
+<td><code>200</code> if ClickHouse answers, else <code>503</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/time</code></td>
+<td>Clock probe: <code>{"t0": &lt;client µs&gt;}</code> → <code>{"t0", "t1", "t2"}</code> (server UTC µs at receive and send)</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/runs/{run}/segments/{index}</code></td>
+<td>Upload one record segment (<code>Content-Encoding: gzip</code>)</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/runs/{run}/blobs/{index}</code></td>
+<td>Upload one blob segment (audio, avatar stream; <code>Content-Encoding: gzip</code>). Same responses as segments.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/runs/{run}/receipt</code></td>
+<td>Segments (both kinds), and records and max <code>seq</code> per session and channel, as stored: compare with the client's counters to prove nothing was lost</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/sessions?device=&amp;room=&amp;experiment=&amp;limit=</code></td>
+<td><strong>Operator.</strong> Sessions (room joins) summarised from <code>session.*</code> and <code>experiment.context</code> records: room, scene, start/end, previous session, and role, experiment, participant and inclusion after assignments and windows (what the client claimed is kept under <code>captured</code>, the latest correction under <code>assignment</code>, the window that placed it under <code>window</code>)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/sessions/{session}/coverage?gapMs=</code></td>
+<td><strong>Operator.</strong> Per channel (blob channels included): records, <code>seq</code> range and missing <code>seq</code> (client-side drops), first/last time, measured rate, gaps longer than <code>gapMs</code> (default 2000)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/sessions/{session}/audio.wav?path=&amp;peer=</code></td>
+<td><strong>Operator.</strong> One audio stream of the session as one 16-bit mono WAV, gaps filled with silence (streamed): the microphone by default, or with <code>path</code> and <code>peer</code> what the device heard from that peer</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/sessions/{session}/audio.json?path=&amp;peer=</code></td>
+<td><strong>Operator.</strong> Manifest of that WAV: where each audio chunk was placed (<code>offset</code>, <code>skip</code>, <code>samples</code>), the mono time of sample 0, and, once the clock was probed, the server time of sample 0 and of every chunk (<code>firstSampleServerUs</code>)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/sessions/{session}/audio/streams</code></td>
+<td><strong>Operator.</strong> The session's audio streams: the microphone (<code>path</code> <code>mic</code>) and every peer it heard (<code>path</code> <code>webrtc</code>, <code>fallback</code> or <code>janus</code>, and <code>peer</code>)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/sessions/{session}/clock</code></td>
+<td><strong>Operator.</strong> Maps the session's mono times onto server UTC: the clock fit of its run, in segments split where the clock jumped, computed from the stored probes on every request</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/sessions/{session}/assignments</code></td>
+<td><strong>Operator.</strong> Every correction of the session's assignment, oldest first</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/sessions/{session}/assignments</code></td>
+<td><strong>Operator.</strong> Correct the session's <code>experimentId</code> (<code>""</code> removes it), <code>participant</code>, <code>role</code> and/or <code>included</code>; <code>author</code> and <code>reason</code> required. Fields left out keep their current value. <code>201</code> with the new assignment; <code>404</code> unknown session, <code>422</code> unknown experiment</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/experiments</code></td>
+<td><strong>Operator.</strong> Latest version of every experiment</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/experiments</code></td>
+<td><strong>Operator.</strong> Create one: <code>scheduleCode</code> (survey token) and/or <code>name</code>, optional <code>isTest</code>, <code>status</code> (<code>planned</code> default, <code>valid</code>, <code>pilot</code>, <code>aborted</code>), <code>source</code> (<code>manual</code> default, <code>import</code>), <code>notes</code>; <code>author</code> required. The server picks the UUID. <code>409</code> if another experiment has the schedule code</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/experiments/{experiment}</code></td>
+<td><strong>Operator.</strong> The experiment, all its versions, its sessions (after assignments) and the <code>recording.*</code> markers that name it or were logged in its sessions</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/v1/experiments/{experiment}</code></td>
+<td><strong>Operator.</strong> Change fields of an experiment (same fields as <code>POST</code>, plus <code>reason</code>); <code>author</code> required. Appends a new version</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/experiments/{experiment}/windows</code></td>
+<td><strong>Operator.</strong> Start the experiment in a room now: <code>room</code> (a session's room name, or its id) and <code>author</code>. <code>201</code> with the window; <code>404</code> unknown experiment, <code>409</code> if an experiment already runs in that room</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/windows/{window}/stop</code></td>
+<td><strong>Operator.</strong> Stop it now (<code>author</code>). Appends a version; <code>404</code> unknown, <code>409</code> already stopped</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/windows</code></td>
+<td><strong>Operator.</strong> Latest version of every window, by start</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/</code></td>
+<td>The experiment overview page: create experiments, start and stop them per room, see their sessions and include or exclude one. It asks for the operator key and keeps it in the browser tab only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Which experiment a session belongs to</strong>, in this order: its latest correction (assignment); else the window of its
+room that overlaps it (the latest started, if several; participant = the logged role); else what the headset claimed
+(<code>experiment.context</code>). Windows are stamped with the server's time and matched when sessions are read, so headsets
+never need to know the experiment, and logs uploaded later still land in the right one. Sessions are matched on the
+headset's own UTC, which is fine at the scale of minutes. The page has no login beyond the operator key: keep it
+inside the lab network or behind the proxy.</p>
+<p>Every segment is validated completely before anything is stored: header against the URL, every record's envelope,
+and every payload against the schema of its channel and version (<code>internal/protocol/channels.go</code>, blob channels in
+<code>internal/protocol/blob.go</code>, which also checks body sizes). A new channel or version therefore needs a server update
+<strong>before</strong> clients send it; until then its segments are quarantined on the client and can be re-queued afterwards.</p>
+<p>How the WAV is put together (<code>internal/audio</code>): a mic <em>run</em> is an uninterrupted stretch of samples; within a run each
+chunk is placed by its sample index alone (the audio keeps its own clock), each run is placed by the mono time of its
+first sample. Missing chunks and the time between runs become silence; a run starting before the previous one ended
+is trimmed.</p>
+<p>Lining up recordings: the server time of a WAV sample <code>k</code> is <code>firstSampleServerUs + k / sampleRate</code> within a run.
+For long recordings, use the chunks' own <code>firstSampleServerUs</code>, since the device clock drifts. Across headsets that
+is accurate to a few milliseconds. The time a peer's words took to reach a listener (100–300 ms over VoIP) is in the
+listener's received streams (<code>audio/streams</code>), recorded when the client enables <code>recordReceivedAudio</code>. The fit
+(<code>internal/clock</code>) is only as good as the server's clock: under Docker Desktop on Windows it jumps by about 30 ms, so
+use a Linux host for studies.</p>
+<h2 id="storage">Storage</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>raw_record</code></td>
+<td>Every record as sent: envelope columns plus the payload as a JSON string. Key <code>(run_id, session_id, channel, seq)</code>, the protocol's idempotency key. <code>ReplacingMergeTree</code>, partitioned by month of the record's own time.</td>
+</tr>
+<tr>
+<td><code>segment</code></td>
+<td>One row per stored segment with its SHA-256, to tell a retry (200) from a conflict (409)</td>
+</tr>
+<tr>
+<td><code>blob_record</code></td>
+<td>Blob records: the same columns and key as <code>raw_record</code>, plus <code>body</code> (raw bytes: int16 samples, avatar stream packets)</td>
+</tr>
+<tr>
+<td><code>blob_segment</code></td>
+<td>One row per stored blob segment (own index space per run)</td>
+</tr>
+<tr>
+<td><code>experiment</code></td>
+<td>One row per experiment <em>version</em>: schedule code, name, <code>is_test</code>, status, source, notes, author, reason. Key <code>(experiment_id, version)</code>, so history is never merged away; the current state is the highest version</td>
+</tr>
+<tr>
+<td><code>session_assignment</code></td>
+<td>One row per correction of a session (the full state, not a diff): experiment (nil UUID for none), participant, role, <code>included</code>, author, reason. Key <code>(session_id, version)</code></td>
+</tr>
+<tr>
+<td><code>experiment_window</code></td>
+<td>One row per version of an experiment window (start = version 1, stop = version 2): experiment, room, <code>started_at</code>, <code>stopped_at</code> (epoch while running), author. Key <code>(window_id, version)</code></td>
+</tr>
+<tr>
+<td><code>schema_migrations</code></td>
+<td>Applied migrations</td>
+</tr>
+</tbody>
+</table>
+<p>Each segment is stored with a single <code>INSERT</code> and an insert deduplication token derived from its identity and content,
+so a retried upload never duplicates records; <code>FINAL</code> removes anything that slips through.</p>
+<p>Typed <strong>views</strong> over <code>raw_record</code> (plain views: always consistent with raw, nothing to backfill). Poses are flattened to
+<code>px, py, pz</code> (metres, Unity world space) and <code>rx, ry, rz, rw</code> (quaternion).</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>player_pose</code></td>
+<td><code>player.head</code>, <code>player.root</code>, <code>player.trackingSpace</code>, <code>player.hand</code>; <code>part</code> (<code>head</code>, <code>root</code>, <code>trackingSpace</code>, <code>hand</code>), <code>side</code></td>
+</tr>
+<tr>
+<td><code>object_motion</code></td>
+<td><code>object.spawn</code>, <code>object.pose</code>, <code>object.rest</code>, <code>object.despawn</code>; <code>object_id</code>, <code>kind</code> (<code>spawn</code>, <code>pose</code>, <code>rest</code>, <code>despawn</code>), <code>has_pose</code> (0 for despawn)</td>
+</tr>
+<tr>
+<td><code>interaction</code></td>
+<td><code>interaction.grab</code>, <code>interaction.ui</code>; <code>action</code>, <code>side</code>, <code>input</code>, <code>interactor</code>, <code>target_id</code>, <code>target_name</code> (grabbed object or UI element)</td>
+</tr>
+<tr>
+<td><code>misc</code></td>
+<td><code>misc.event</code>; <code>key</code>, <code>value</code> (the event's JSON object, read it with <code>JSONExtract*</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- Head height over one session</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">mono_us</span><span class="p">,</span><span class="w"> </span><span class="n">py</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">head_height</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">player_pose</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'…'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'head'</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mono_us</span><span class="p">;</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1">-- Trajectory of one object: spawn, poses while moving (logged by its owner), rest, despawn</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">mono_us</span><span class="p">,</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">px</span><span class="p">,</span><span class="w"> </span><span class="n">py</span><span class="p">,</span><span class="w"> </span><span class="n">pz</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">object_motion</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'…'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">object_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'net:0000abcd-00001234'</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mono_us</span><span class="p">;</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1">-- Index fingertip of the right hand (OpenXR joint 10) in tracking space, while tracked</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">mono_us</span><span class="p">,</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">       </span><span class="n">JSONExtract</span><span class="p">(</span><span class="k">data</span><span class="p">,</span><span class="w"> </span><span class="s1">'positions'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Array(Float64)'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">p</span><span class="p">,</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">       </span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">31</span><span class="p">],</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="mi">32</span><span class="p">],</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="mi">33</span><span class="p">])</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">index_tip</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="k">FROM</span><span class="w"> </span><span class="n">raw_record</span><span class="w"> </span><span class="k">FINAL</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'…'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'meta.hand'</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">JSONExtractString</span><span class="p">(</span><span class="k">data</span><span class="p">,</span><span class="w"> </span><span class="s1">'side'</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'right'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">JSONExtractBool</span><span class="p">(</span><span class="k">data</span><span class="p">,</span><span class="w"> </span><span class="s1">'tracked'</span><span class="p">)</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mono_us</span><span class="p">;</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1">-- Dead microphone check: loudness per audio chunk</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">mono_us</span><span class="p">,</span><span class="w"> </span><span class="n">JSONExtractFloat</span><span class="p">(</span><span class="k">data</span><span class="p">,</span><span class="w"> </span><span class="s1">'rms'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rms</span><span class="p">,</span><span class="w"> </span><span class="n">JSONExtractFloat</span><span class="p">(</span><span class="k">data</span><span class="p">,</span><span class="w"> </span><span class="s1">'peak'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">peak</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="k">FROM</span><span class="w"> </span><span class="n">blob_record</span><span class="w"> </span><span class="k">FINAL</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'…'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'audio.mic'</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">seq</span><span class="p">;</span>
+</span></code></pre></div>
+<h3 id="experiments">Experiments</h3>
+<p>An experiment is a scheduled interview (or a pilot or test run), created before it takes place. Clients log what
+they believe on <code>experiment.context</code> (experiment, participant slot, recording on/off) and mark recordings with
+<code>recording.start</code>, <code>recording.stop</code> and <code>recording.aborted</code> (a false start). Mistakes are corrected with assignments
+afterwards, never by changing raw data: the client's claim stays in <code>raw_record</code>, the correction with its author and
+reason in <code>session_assignment</code>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">OP</span><span class="o">=</span><span class="s2">"Authorization: Bearer dev-operator-key"</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Create the experiment before the interview; the answer contains its id</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"</span><span class="nv">$OP</span><span class="s2">"</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"scheduleCode":"fw2UfYz","name":"Interview 18","author":"ps"}'</span><span class="w"> </span>http://127.0.0.1:8020/v1/experiments
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Afterwards: everything recorded for it</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"</span><span class="nv">$OP</span><span class="s2">"</span><span class="w"> </span>http://127.0.0.1:8020/v1/experiments/&lt;id&gt;
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Tag a headset's session that didn't know the experiment, or exclude one</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"</span><span class="nv">$OP</span><span class="s2">"</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"experimentId":"&lt;id&gt;","participant":"B","author":"ps","reason":"set after the session"}'</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>http://127.0.0.1:8020/v1/sessions/&lt;session&gt;/assignments
+</span></code></pre></div>
+<p><code>meta.*</code> poses are in Unity tracking space; combine with <code>player.trackingSpace</code> (same session, nearest <code>mono_us</code>) for
+world space. Joint and expression names are in the session's <code>meta.status</code>.</p>
+<p>Channels without a view are read from <code>raw_record</code> with <code>JSONExtract*</code> on <code>data</code>.</p>
+<h3 id="former-misc-events">Former Misc events</h3>
+<p>The events the client used to send to the Database API's <code>/logMisc</code> (MongoDB <code>Misc</code>). The core ones have their own
+channels. Everything else, such as <code>hearingLoss</code> and <code>visionLoss</code>, goes to the generic <code>misc.event</code>.
+Role, level, scene and room are not repeated in the payload: take them from the session (<code>session.start</code>,
+<code>session.roleChanged</code>, <code>level.status</code>). Unset values are sent empty (<code>""</code>, <code>[]</code>, <code>0</code>), never <code>null</code>.
+<code>avatar_id</code> needs no channel of its own; it is <code>avatar.selected</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Fields</th>
+<th>Was <code>Misc</code> type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>audio.deviceVolume</code></td>
+<td><code>action</code> (baseline, changed, restored, end), <code>volume</code>, <code>max</code>, <code>baseline</code></td>
+<td><code>deviceVolume</code></td>
+</tr>
+<tr>
+<td><code>conversation.voices</code></td>
+<td><code>action</code> (voicesMuted, voicesUnmuted)</td>
+<td><code>conversation</code></td>
+</tr>
+<tr>
+<td><code>tutorial.step</code></td>
+<td><code>action</code> (started, completed, finished, left), <code>step</code>, <code>stepName</code></td>
+<td><code>vrTutorial</code></td>
+</tr>
+<tr>
+<td><code>misc.event</code></td>
+<td><code>key</code> (what the event is, dotted like a channel name, e.g. <code>restriction.hearingLoss</code>), <code>data</code> (a string holding any JSON object)</td>
+<td>everything else</td>
+</tr>
+</tbody>
+</table>
+<p><code>misc.event</code> lets the client log new events without a server change. The server only checks that <code>data</code> is a JSON
+object, so its fields are documented by whoever logs them. When an event becomes part of the core, give it a channel of
+its own. The <code>misc</code> view has <code>key</code> as a column and the object as <code>value</code>:</p>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- Volume changes of one session</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">mono_us</span><span class="p">,</span><span class="w"> </span><span class="n">JSONExtractString</span><span class="p">(</span><span class="k">data</span><span class="p">,</span><span class="w"> </span><span class="s1">'action'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">action</span><span class="p">,</span><span class="w"> </span><span class="n">JSONExtractInt</span><span class="p">(</span><span class="k">data</span><span class="p">,</span><span class="w"> </span><span class="s1">'volume'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">volume</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">raw_record</span><span class="w"> </span><span class="k">FINAL</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'…'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'audio.deviceVolume'</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mono_us</span><span class="p">;</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1">-- Vision loss events of one session</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">mono_us</span><span class="p">,</span><span class="w"> </span><span class="n">JSONExtractString</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="s1">'action'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">action</span><span class="p">,</span><span class="w"> </span><span class="n">JSONExtractFloat</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="s1">'maxCPD'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">max_cpd</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">FROM</span><span class="w"> </span><span class="n">misc</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'…'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'restriction.visionLoss'</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mono_us</span><span class="p">;</span>
+</span></code></pre></div>
+<h2 id="timing-accuracy-and-limitations">Timing accuracy and limitations</h2>
+<p>The full list, with which timestamp to use per channel, is in the Va.Si.Li-Lab repository:
+<code>Documentation/LoggingTiming.md</code>. In short, from a reference experiment on 2026-11-25 (a Quest Pro and a Quest 3 in
+FACES_ on a local server; sessions <code>5c9f72d0…</code>, <code>1a09f1b9…</code> and the sync test <code>93fbee34…</code>):</p>
+<ul>
+<li><strong>Across headsets</strong> the clock fit was accurate to ±1–1.3 ms. No records or segments were missing.</li>
+<li><strong>For <code>meta.hand</code>, <code>meta.face</code> and <code>meta.eyes</code>, use <code>sampleTime</code>, not <code>mono_us</code>.</strong> Face samples are ~64 ms old
+  when written; hand <code>sampleTime</code> is a predicted display time 19–35 ms after the write. The SQL example above orders
+  by <code>mono_us</code>, which is fine for order but not for timing.</li>
+<li><strong>Audio is stamped ~31 ms late</strong> against the hands: 11 claps on a Quest Pro, IQR −37 to −24 ms. The microphone's
+  input latency isn't in the client's timestamps. Subtract it in the analysis; whether it's the same on every
+  headset is unknown.</li>
+<li><strong>Mic clock drift within a run isn't corrected.</strong> No drift was visible over 145 s; a one-hour run hasn't been
+  checked.</li>
+<li><strong>Hand tracking</strong> ran at ~36 Hz and dropped frames for 56–83 ms while the hands touched. Expect single events to be
+  good to about one tracking frame.</li>
+</ul>
+<p><code>tools/av_sync.py</code> repeats the measurement for any session: record ~10 claps with hand tracking on (and ~30 s of
+speech on a Quest Pro), then run <code>python tools/av_sync.py &lt;session&gt; --clickhouse http://&lt;host&gt;:8123 --user … --password …</code>.
+It needs numpy and reads ClickHouse directly, since the API doesn't serve tracking records. <code>python tools/av_sync.py
+--selftest</code> checks it against synthetic data.</p>
+<p>Server-side limitations:</p>
+<ul>
+<li><strong>The clock fit is only as good as the server clock.</strong> Docker Desktop on Windows jumps by ~30 ms, which splits fits
+  into extra segments.</li>
+<li><strong>Experiment windows match by the device's <code>utc</code>, not the clock fit.</strong> That's fine at the scale of minutes, but a
+  session starting within seconds of a Start or Stop can land on the wrong side.</li>
+<li><strong>One running window per room name.</strong> Two interviews in the same scene at the same time can't be told apart; the
+  second Start is refused.</li>
+<li><strong>Windows start and stop now; they can't be backdated.</strong> If someone forgets to press Start, fix the sessions with
+  assignments.</li>
+<li><strong>Nothing is ever deleted</strong> (append-only versions), test experiments included.</li>
+<li><strong>The overview page (<code>/</code>) has no login beyond the operator key.</strong> Keep it inside the lab network.</li>
+</ul>
+<h2 id="tests">Tests</h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./...<span class="w">                                                     </span><span class="c1"># unit tests</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>clickhouse
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">LOGGING_TEST_CLICKHOUSE_URL</span><span class="o">=</span>http://127.0.0.1:8123<span class="w"> </span>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./...<span class="w">   </span><span class="c1"># + ClickHouse integration tests</span>
+</span></code></pre></div>
+<p>The integration tests create and drop their own database per run.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.texttechnologylab.org/" target="_blank" rel="noopener" title="www.texttechnologylab.org" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M277.8 8.6c-12.3-11.4-31.3-11.4-43.5 0l-224 208c-9.6 9-12.8 22.9-8 35.1S18.8 272 32 272h16v176c0 35.3 28.7 64 64 64h288c35.3 0 64-28.7 64-64V272h16c13.2 0 25-8.1 29.8-20.3s1.6-26.2-8-35.1zM240 320h32c26.5 0 48 21.5 48 48v96H192v-96c0-26.5 21.5-48 48-48"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/texttechnologylab" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy", "navigation.instant", "navigation.tabs", "navigation.expand", "navigation.tracking", "navigation.path", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

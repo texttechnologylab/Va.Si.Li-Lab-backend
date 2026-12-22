@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/texttechnologylab/Va.Si.Li-Lab-backend/logging-api/internal/protocol"
@@ -38,6 +39,8 @@ const defaultGapMs = 2000
 type server struct {
 	store  store.Store
 	config Config
+	// claimsMu makes handing out study lists one at a time, so two headsets never get the same list
+	claimsMu sync.Mutex
 }
 
 func NewServer(st store.Store, config Config) http.Handler {
@@ -63,6 +66,12 @@ func NewServer(st store.Store, config Config) http.Handler {
 	mux.HandleFunc("POST /v1/experiments/{experiment}/windows", s.operator(s.startWindow))
 	mux.HandleFunc("GET /v1/windows", s.operator(s.windows))
 	mux.HandleFunc("POST /v1/windows/{window}/stop", s.operator(s.stopWindow))
+	mux.HandleFunc("GET /v1/studies", s.operator(s.studies))
+	mux.HandleFunc("GET /v1/studies/{study}/claims", s.operator(s.claimsOfStudy))
+	mux.HandleFunc("POST /v1/studies/{study}/claims", s.authorized(s.claimList))
+	mux.HandleFunc("POST /v1/studies/{study}/claims/{claim}/heartbeat", s.authorized(s.heartbeat))
+	mux.HandleFunc("POST /v1/studies/{study}/claims/{claim}/complete", s.authorized(s.completeClaim))
+	mux.HandleFunc("POST /v1/studies/{study}/claims/{claim}/release", s.operator(s.releaseClaim))
 	mux.HandleFunc("GET /{$}", s.overview)
 	return mux
 }

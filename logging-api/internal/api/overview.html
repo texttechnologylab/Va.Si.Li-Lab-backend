@@ -29,6 +29,15 @@
   .running { color: var(--run); font-weight: 600; }
   #status { min-height: 1.4em; color: var(--warn); }
   code { font-size: 12px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 12px 0 0; }
+  .tabs button { border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0; background: none; color: var(--muted); }
+  .tabs button.active { border-color: var(--line); color: var(--fg); font-weight: 600; background: var(--bg); margin-bottom: -1px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 3px; margin: 8px 0; }
+  .grid div { text-align: center; padding: 3px 0; border-radius: 3px; border: 1px solid var(--line); font-size: 12px; }
+  .s-running { background: var(--run); color: #fff; border-color: var(--run) !important; }
+  .s-idle { background: #b7791f; color: #fff; border-color: #b7791f !important; }
+  .s-completed { background: var(--accent); color: #fff; border-color: var(--accent) !important; }
+  .legend span { display: inline-block; padding: 0 6px; margin-right: 6px; border-radius: 3px; border: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -40,6 +49,9 @@
     <button id="reload">Reload</button>
   </div>
   <div id="status" role="status"></div>
+  <nav class="tabs"><button id="tab-experiments-button" data-tab="experiments">Experiments</button><button id="tab-studies-button" data-tab="studies">Study lists</button></nav>
+
+  <div id="tab-experiments">
 
   <section>
     <h2>Running now</h2>
@@ -71,6 +83,22 @@
     <h2>Sessions</h2>
     <div class="scroll"><table id="sessions"><thead><tr><th>Start</th><th>End</th><th>Room</th><th>Role</th><th>Device</th><th>From</th><th>Included</th><th></th></tr></thead><tbody></tbody></table></div>
   </section>
+  </div>
+
+  <div id="tab-studies" hidden>
+    <section>
+      <div class="bar">
+        <label>Study <select id="study"></select></label>
+        <label><input id="show-test" type="checkbox"> Test runs</label>
+      </div>
+      <p id="study-summary"></p>
+      <p class="legend muted"><span class="s-running">running</span><span class="s-idle">no heartbeat for 2 min</span><span class="s-completed">completed</span><span>free</span>
+        A list whose headset sends no heartbeat for 30 min is free again (for a replacement); release one to free it at once.</p>
+      <div id="grid" class="grid"></div>
+      <h2>Claims</h2>
+      <div class="scroll"><table id="claims"><thead><tr><th>List</th><th>State</th><th>Code</th><th>Device</th><th>Claimed</th><th>Last heartbeat</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -210,9 +238,80 @@ $("start").onsubmit = e => {
   });
 };
 
-$("reload").onclick = load;
-setInterval(() => { if (document.visibilityState === "visible" && $("key").value) load(); }, 10000);
-load();
+// ---- study lists: which headset runs which participant list (claims)
+
+let tab = location.hash === "#studies" ? "studies" : "experiments";
+
+function showTab(name) {
+  tab = name;
+  history.replaceState(null, "", name === "studies" ? "#studies" : "#");
+  for (const t of ["experiments", "studies"]) {
+    $("tab-" + t).hidden = t !== name;
+    $("tab-" + t + "-button").classList.toggle("active", t === name);
+  }
+  refresh();
+}
+
+const ago = (now, us) => { const s = Math.round((now - us) / 1e6); return s < 90 ? s + " s ago" : Math.round(s / 60) + " min ago"; };
+
+async function loadStudies() {
+  if (!$("key").value) { $("status").textContent = "Enter the operator key."; return; }
+  await run(async () => {
+    const names = (await api("GET", "/v1/studies")).studies;
+    const current = $("study").value || store("study", localStorage) || names[0] || "";
+    $("study").replaceChildren(...names.map(n => Object.assign(document.createElement("option"), { value: n, textContent: n })));
+    if (!names.length) { $("study-summary").textContent = "No headset has claimed a list yet."; return; }
+    $("study").value = names.includes(current) ? current : names[0];
+    const d = await api("GET", "/v1/studies/" + $("study").value + "/claims");
+    const test = $("show-test").checked;
+    const claims = d.claims.filter(c => c.test === test);
+    const lists = test ? d.testLists : d.lists;
+    const next = test ? d.testNext : d.next;
+    const count = s => claims.filter(c => c.state === s).length;
+    const done = new Set(claims.filter(c => c.state === "completed").map(c => c.listNumber)).size;
+    $("study-summary").textContent = `${test ? "Test runs: " : ""}${done} of ${lists} lists completed, ${count("running")} running` +
+      (count("idle") ? `, ${count("idle")} without a heartbeat` : "") + (next ? `. Next headset gets list ${next}.` : ". Every list is taken.");
+
+    // one cell per list, coloured by the claim that holds it (completed over running over idle)
+    const rank = { completed: 3, running: 2, idle: 1 };
+    const holder = {};
+    for (const c of claims) if (rank[c.state] && (rank[c.state] > (rank[holder[c.listNumber]?.state] || 0))) holder[c.listNumber] = c;
+    $("grid").replaceChildren(...Array.from({ length: lists }, (_, i) => {
+      const c = holder[i + 1];
+      const cell = Object.assign(document.createElement("div"), { textContent: i + 1 });
+      if (c) { cell.className = "s-" + c.state; cell.title = `${c.state}, code ${c.code || "-"}, device ${c.device.slice(0, 8)}`; }
+      return cell;
+    }));
+
+    $("claims").tBodies[0].replaceChildren();
+    const order = { running: 0, idle: 1, expired: 2, completed: 3, released: 4 };
+    for (const c of [...claims].sort((a, b) => order[a.state] - order[b.state] || b.claimedUtcUs - a.claimedUtcUs)) {
+      const tr = row($("claims"), [c.listNumber, c.state, c.code, c.device.slice(0, 8), time(c.claimedUtcUs),
+        c.status === "open" ? ago(d.nowUtcUs, c.seenUtcUs) : time(c.seenUtcUs), c.note,
+        c.status === "open" ? button("Release", () => release(c)) : ""]);
+      if (c.state === "running") tr.cells[1].className = "running";
+    }
+    if (!claims.length) row($("claims"), ["No claims yet."]);
+  });
+}
+
+async function release(c) {
+  const name = author();
+  const reason = prompt(`Release list ${c.listNumber} (code ${c.code || "-"}), so the next headset can get it. Reason:`);
+  if (!reason) return;
+  await api("POST", `/v1/studies/${c.study}/claims/${c.id}/release`, { author: name, reason });
+  await loadStudies();
+}
+
+const refresh = () => tab === "studies" ? loadStudies() : load();
+$("study").onchange = () => { keep("study", $("study").value, localStorage); loadStudies(); };
+$("show-test").onchange = loadStudies;
+for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => showTab(b.dataset.tab);
+
+$("reload").onclick = refresh;
+$("key").onchange = () => { keep("key", $("key").value, sessionStorage); refresh(); };
+setInterval(() => { if (document.visibilityState === "visible" && $("key").value) refresh(); }, 10000);
+showTab(tab);
 </script>
 </body>
 </html>

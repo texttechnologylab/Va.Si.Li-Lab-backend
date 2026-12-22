@@ -57,6 +57,31 @@ type Store interface {
 	// Sessions places sessions in them.
 	SaveWindow(ctx context.Context, window Window) error
 	Windows(ctx context.Context) ([]Window, error)
+
+	// SaveClaim appends a version of a study claim; Claims lists the latest version of each claim of the study
+	// ("" for every study), oldest claim first.
+	SaveClaim(ctx context.Context, claim Claim) error
+	Claims(ctx context.Context, study string) ([]Claim, error)
+}
+
+// Claim is one version of a headset's claim on a participant list of a study (which list it runs). Status is open,
+// completed or released; the API reports an open claim without a recent heartbeat as expired.
+type Claim struct {
+	ID           string `json:"id"`
+	Version      uint64 `json:"version"`
+	Study        string `json:"study"`
+	ListNumber   int    `json:"listNumber"`
+	Lists        int    `json:"lists"` // how many lists the study has, as the headset reported
+	Test         bool   `json:"test"`  // test runs have their own lists, so they never use up a real one
+	Status       string `json:"status"`
+	Session      string `json:"session"` // logging session of the run, "" if none
+	Device       string `json:"device"`
+	Code         string `json:"code"` // the participant code shown in the headset
+	Note         string `json:"note"`
+	Author       string `json:"author"` // "headset" or the operator who changed it
+	ClaimedUTCUs int64  `json:"claimedUtcUs"`
+	SeenUTCUs    int64  `json:"seenUtcUs"` // last heartbeat
+	ChangedUTCUs int64  `json:"changedUtcUs"`
 }
 
 // Window is one version of a stretch of time during which an experiment ran in a room (matched against a
